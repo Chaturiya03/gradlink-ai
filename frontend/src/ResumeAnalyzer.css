@@ -1,0 +1,323 @@
+.resume-page {
+  background:
+    radial-gradient(circle at 76% 8%, rgba(126, 231, 216, 0.13), transparent 28%),
+    radial-gradient(circle at 18% 90%, rgba(255, 200, 87, 0.1), transparent 30%),
+    #070b14;
+}
+
+.resume-main {
+  width: min(100%, 1280px);
+}
+
+.resume-hero-grid,
+.resume-analysis-grid,
+.feedback-grid {
+  display: grid;
+  gap: 18px;
+}
+
+.resume-hero-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  margin-bottom: 24px;
+}
+
+.resume-analysis-grid {
+  grid-template-columns: minmax(320px, 0.9fr) minmax(0, 1.1fr);
+  margin-bottom: 24px;
+}
+
+.feedback-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-bottom: 42px;
+}
+
+.resume-upload-card,
+.ats-score-card,
+.resume-preview-card,
+.skills-card,
+.feedback-card {
+  border: 1px solid rgba(174, 187, 208, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.resume-upload-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 22px;
+  align-items: end;
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(20, 31, 52, 0.94), rgba(10, 16, 30, 0.86)),
+    rgba(255, 255, 255, 0.055);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.24);
+}
+
+.resume-upload-card .eyebrow,
+.resume-card-heading .eyebrow,
+.feedback-card .eyebrow {
+  margin-bottom: 14px;
+}
+
+.resume-upload-card h2,
+.resume-card-heading h2,
+.feedback-card h2 {
+  font-size: clamp(1.7rem, 3vw, 2.55rem);
+}
+
+.resume-upload-card p {
+  max-width: 720px;
+  margin-bottom: 0;
+  color: #d5deeb;
+  line-height: 1.7;
+}
+
+.resume-upload-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 132px;
+  min-height: 46px;
+  border-radius: 8px;
+  color: #061016;
+  background: #8cf1e3;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.resume-upload-action input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.uploaded-file {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid rgba(174, 187, 208, 0.14);
+  border-radius: 8px;
+  background: rgba(5, 8, 18, 0.42);
+}
+
+.uploaded-file span,
+.ats-score-card span,
+.skill-bar-top span {
+  color: #a9b7ca;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.uploaded-file strong {
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+.ats-score-card {
+  display: grid;
+  place-items: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+}
+
+.score-ring {
+  display: grid;
+  place-items: center;
+  width: 190px;
+  height: 190px;
+  border-radius: 999px;
+  background:
+    conic-gradient(#7ee7d8 var(--score), rgba(174, 187, 208, 0.14) 0),
+    rgba(5, 8, 18, 0.52);
+}
+
+.score-ring > div {
+  display: grid;
+  place-items: center;
+  width: 138px;
+  height: 138px;
+  border-radius: inherit;
+  background: #08111f;
+}
+
+.score-ring strong {
+  color: #ffffff;
+  font-size: 2.35rem;
+  line-height: 1;
+}
+
+.ats-score-card p {
+  margin-bottom: 0;
+  color: #aebbd0;
+  line-height: 1.6;
+}
+
+.resume-preview-card,
+.skills-card,
+.feedback-card {
+  padding: 22px;
+}
+
+.resume-card-heading {
+  margin-bottom: 18px;
+}
+
+.resume-preview-sheet {
+  display: grid;
+  gap: 18px;
+  min-height: 420px;
+  padding: 24px;
+  border-radius: 8px;
+  color: #0b1320;
+  background: #f7fbff;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.26);
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.preview-header > span {
+  width: 54px;
+  height: 54px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #7ee7d8, #ffc857);
+}
+
+.preview-header strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 1.2rem;
+}
+
+.preview-header p {
+  margin-bottom: 0;
+  color: #516074;
+}
+
+.preview-line {
+  width: 72%;
+  height: 12px;
+  border-radius: 999px;
+  background: #d8e1ee;
+}
+
+.preview-line.wide {
+  width: 100%;
+}
+
+.preview-line.short {
+  width: 48%;
+}
+
+.preview-section {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid #d8e1ee;
+}
+
+.preview-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.preview-pill-row span {
+  padding: 7px 10px;
+  border-radius: 999px;
+  color: #0b1320;
+  background: #d8e1ee;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.skills-chart {
+  display: grid;
+  gap: 18px;
+}
+
+.skill-bar {
+  display: grid;
+  gap: 9px;
+}
+
+.skill-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skill-bar-top strong {
+  color: #ffffff;
+}
+
+.skill-track {
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(174, 187, 208, 0.14);
+  overflow: hidden;
+}
+
+.skill-track div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7ee7d8, #ffc857);
+}
+
+.feedback-card {
+  display: grid;
+  align-content: start;
+}
+
+.feedback-card ul {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding-left: 20px;
+}
+
+.feedback-card li {
+  color: #aebbd0;
+  line-height: 1.65;
+}
+
+.feedback-card li::marker {
+  color: #7ee7d8;
+}
+
+.improvement-card {
+  background:
+    linear-gradient(135deg, rgba(126, 231, 216, 0.1), rgba(255, 200, 87, 0.06)),
+    rgba(255, 255, 255, 0.055);
+}
+
+@media (max-width: 1040px) {
+  .resume-hero-grid,
+  .resume-analysis-grid,
+  .feedback-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .resume-upload-card {
+    grid-template-columns: 1fr;
+  }
+
+  .resume-upload-action {
+    width: 100%;
+  }
+
+  .resume-preview-sheet {
+    min-height: 360px;
+    padding: 18px;
+  }
+}

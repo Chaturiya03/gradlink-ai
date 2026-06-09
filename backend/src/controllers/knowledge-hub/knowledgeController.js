@@ -1,11 +1,26 @@
 const KnowledgeItem = require('../../models/KnowledgeItem');
 
+const uploadFolders = {
+  note: 'notes',
+  pdf: 'pdfs',
+  pyq: 'pyqs'
+};
+
 const createKnowledgeItem = async (req, res, next) => {
   try {
-    const fileUrl = req.file ? `/uploads/pdfs/${req.file.filename}` : req.body.fileUrl;
+    if (!req.file && !req.body.fileUrl) {
+      return res.status(400).json({ message: 'File is required' });
+    }
+
+    const uploadFolder = uploadFolders[req.body.type] || 'pdfs';
+    const fileUrl = req.file ? `/uploads/${uploadFolder}/${req.file.filename}` : req.body.fileUrl;
     const item = await KnowledgeItem.create({
       ...req.body,
       fileUrl,
+      originalName: req.file?.originalname,
+      fileName: req.file?.filename,
+      mimeType: req.file?.mimetype,
+      size: req.file?.size,
       uploadedBy: req.user._id
     });
 

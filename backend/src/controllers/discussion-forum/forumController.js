@@ -59,4 +59,29 @@ const addReply = async (req, res, next) => {
   }
 };
 
-module.exports = { createPost, getPosts, getPostById, addReply };
+const likePost = async (req, res, next) => {
+  try {
+    const post = await ForumPost.findById(req.params.id);
+
+    if (!post) {
+      return res.status(404).json({ message: 'Forum post not found' });
+    }
+
+    const userId = req.user._id.toString();
+    const alreadyLiked = post.likes.some((like) => like.toString() === userId);
+
+    if (alreadyLiked) {
+      post.likes = post.likes.filter((like) => like.toString() !== userId);
+    } else {
+      post.likes.push(req.user._id);
+    }
+
+    await post.save();
+
+    res.json(post);
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { createPost, getPosts, getPostById, addReply, likePost };

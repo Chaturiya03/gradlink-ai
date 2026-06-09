@@ -754,6 +754,19 @@ h2 {
   line-height: 1.7;
 }
 
+.dashboard-card-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  margin-top: 18px;
+  padding: 0 14px;
+  border-radius: 8px;
+  color: #061016;
+  background: #8cf1e3;
+  font-weight: 900;
+}
+
 @media (max-width: 920px) {
   .nav-links {
     display: none;

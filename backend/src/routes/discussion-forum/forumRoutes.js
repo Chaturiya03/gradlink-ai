@@ -3,7 +3,8 @@ const {
   createPost,
   getPosts,
   getPostById,
-  addReply
+  addReply,
+  likePost
 } = require('../../controllers/discussion-forum/forumController');
 const { protect } = require('../../middleware/authMiddleware');
 
@@ -19,5 +20,6 @@ router
   .get(protect, getPostById);
 
 router.post('/:id/replies', protect, addReply);
+router.post('/:id/like', protect, likePost);
 
 module.exports = router;

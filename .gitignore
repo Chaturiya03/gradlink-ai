@@ -1,0 +1,8 @@
+
+node_modules/
+.env
+backend/.env
+uploads/
+dist/
+build/
+passwod.txt

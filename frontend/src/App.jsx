@@ -1,8 +1,14 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import './App.css'
+import Analytics from './Analytics.jsx'
 import Dashboard from './Dashboard.jsx'
+import DiscussionForum from './DiscussionForum.jsx'
+import KnowledgeHub from './KnowledgeHub.jsx'
 import Login from './Login.jsx'
+import PlacementHub from './PlacementHub.jsx'
+import PlacementTrack from './PlacementTrack.jsx'
 import Register from './Register.jsx'
+import ResumeAnalyzer from './ResumeAnalyzer.jsx'
 
 const features = [
   {
@@ -147,7 +153,13 @@ function App() {
     <main className="app">
       <Routes>
         <Route path="/" element={<LandingPage />} />
+        <Route path="/analytics" element={<Analytics />} />
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/discussion-forum" element={<DiscussionForum />} />
+        <Route path="/knowledge-hub" element={<KnowledgeHub />} />
+        <Route path="/placement-hub" element={<PlacementHub />} />
+        <Route path="/placement-hub/:companyName" element={<PlacementTrack />} />
+        <Route path="/resume-analyzer" element={<ResumeAnalyzer />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
       </Routes>

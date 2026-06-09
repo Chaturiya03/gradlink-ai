@@ -1,34 +1,46 @@
 import { Link } from 'react-router-dom'
 
-const navItems = ['Overview', 'Knowledge Hub', 'Placement Hub', 'Resume Analyzer', 'Forum', 'Analytics']
+const navItems = [
+  { label: 'Overview', path: '/dashboard' },
+  { label: 'Knowledge Hub', path: '/knowledge-hub' },
+  { label: 'Placement Hub', path: '/placement-hub' },
+  { label: 'Resume Analyzer', path: '/resume-analyzer' },
+  { label: 'Forum', path: '/discussion-forum' },
+  { label: 'Analytics', path: '/analytics' },
+]
 
 const dashboardCards = [
   {
     title: 'Knowledge Hub',
+    path: '/knowledge-hub',
     metric: '240+',
     label: 'resources saved',
     description: 'Access notes, PDFs, PYQs, and subject collections from one searchable library.',
   },
   {
     title: 'Placement Hub',
+    path: '/placement-hub',
     metric: '18',
     label: 'active company tracks',
     description: 'Follow interview updates, role prep, aptitude practice, and senior experiences.',
   },
   {
     title: 'Resume Analyzer',
+    path: '/resume-analyzer',
     metric: '86%',
     label: 'profile readiness',
     description: 'Review keywords, skills, structure, and improvements before applications open.',
   },
   {
     title: 'Discussion Forum',
+    path: '/discussion-forum',
     metric: '32',
     label: 'new campus posts',
     description: 'Ask questions, share answers, and learn from classmates and recent graduates.',
   },
   {
     title: 'Analytics',
+    path: '/analytics',
     metric: '72%',
     label: 'roadmap progress',
     description: 'Track preparation momentum across resources, practice, resume, and placements.',
@@ -46,10 +58,10 @@ function Dashboard() {
 
         <nav className="dashboard-nav" aria-label="Dashboard navigation">
           {navItems.map((item, index) => (
-            <a className={index === 0 ? 'active' : ''} href="#overview" key={item}>
-              <span>{item.charAt(0)}</span>
-              {item}
-            </a>
+            <Link className={index === 0 ? 'active' : ''} to={item.path} key={item.label}>
+              <span>{item.label.charAt(0)}</span>
+              {item.label}
+            </Link>
           ))}
         </nav>
 
@@ -99,6 +111,7 @@ function Dashboard() {
               <h3>{card.title}</h3>
               <strong>{card.metric}</strong>
               <p>{card.description}</p>
+              {card.path && <Link className="dashboard-card-link" to={card.path}>Open module</Link>}
             </article>
           ))}
         </section>
