@@ -1,4 +1,5 @@
 require('dotenv').config();
+console.log("KEY:", process.env.OPENROUTER_API_KEY);
 const app = require('./src/app');
 const connectDB = require('./config/db');
 

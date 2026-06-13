@@ -1,10 +1,14 @@
 const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  console.error('================ ERROR ================')
+  console.error(err)
+  console.error('======================================')
+
+  const statusCode = res.statusCode === 200 ? 500 : res.statusCode
 
   res.status(statusCode).json({
     message: err.message || 'Server error',
-    stack: process.env.NODE_ENV === 'production' ? undefined : err.stack
-  });
-};
+    stack: err.stack
+  })
+}
 
-module.exports = errorHandler;
+module.exports = errorHandler

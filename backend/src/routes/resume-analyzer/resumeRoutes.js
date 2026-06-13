@@ -11,9 +11,9 @@ const router = express.Router();
 
 router
   .route('/')
-  .get(protect, getMyResumeAnalyses)
-  .post(protect, upload.single('resume'), analyzeResume);
+  .get(protect, getMyResumeAnalyses);
 
+router.post('/analyze', protect, upload.single('resume'), analyzeResume);
 router.get('/:id', protect, getResumeAnalysisById);
 
 module.exports = router;

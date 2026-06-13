@@ -1,6 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import './ResumeAnalyzer.css'
+
+const API_URL = 'http://localhost:5000/api/resumes'
 
 const navItems = [
   { label: 'Overview', path: '/dashboard' },
@@ -11,43 +13,126 @@ const navItems = [
   { label: 'Analytics', path: '/analytics' },
 ]
 
-const skills = [
-  { name: 'Data Structures', score: 82 },
-  { name: 'React', score: 76 },
-  { name: 'Node.js', score: 68 },
-  { name: 'SQL', score: 74 },
-  { name: 'Communication', score: 88 },
+const scoreItems = [
+  { key: 'atsScore', name: 'ATS Score' },
+  { key: 'skillsScore', name: 'Skills Score' },
+  { key: 'projectsScore', name: 'Projects Score' },
+  { key: 'internshipScore', name: 'Internship Score' },
 ]
 
-const strengths = [
-  'Clear project impact with measurable outcomes.',
-  'Good balance of technical skills and leadership signals.',
-  'Relevant coursework aligns with software development roles.',
-]
+const getAuthHeaders = () => ({
+  Authorization: `Bearer ${localStorage.getItem('token')}`,
+})
 
-const weaknesses = [
-  'Some bullet points use responsibilities instead of achievements.',
-  'Missing role-specific keywords for backend and cloud positions.',
-  'Project links need stronger visibility near the top section.',
-]
+const formatDate = (dateValue) => {
+  if (!dateValue) {
+    return 'Recently'
+  }
 
-const improvements = [
-  'Rewrite project bullets with action, metric, and result.',
-  'Add keywords from target job descriptions before applying.',
-  'Group technical skills by language, framework, database, and tools.',
-  'Keep the resume to one page with tighter spacing and consistent dates.',
-]
+  return new Intl.DateTimeFormat('en', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(new Date(dateValue))
+}
 
 function ResumeAnalyzer() {
   const [resumeFile, setResumeFile] = useState(null)
+  const [analysis, setAnalysis] = useState(null)
+  const [history, setHistory] = useState([])
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [isHistoryLoading, setIsHistoryLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const atsScore = useMemo(() => (resumeFile ? 86 : 72), [resumeFile])
+  const overallScore = analysis?.overallScore || 0
+
+  const feedbackGroups = useMemo(
+    () => [
+      {
+        label: 'Strengths',
+        title: 'What is working',
+        items: analysis?.strengths || [],
+      },
+      {
+        label: 'Weaknesses',
+        title: 'What needs attention',
+        items: analysis?.weaknesses || [],
+      },
+      {
+        label: 'Suggested improvements',
+        title: 'Next edits to make',
+        items: analysis?.suggestions || [],
+        className: 'improvement-card',
+      },
+    ],
+    [analysis],
+  )
+
+  const fetchHistory = useCallback(async () => {
+    try {
+      const response = await fetch(API_URL, {
+        headers: getAuthHeaders(),
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not load analysis history.')
+      }
+
+      setHistory(data)
+      setError('')
+    } catch (historyError) {
+      setError(historyError.message)
+      setHistory([])
+    } finally {
+      setIsHistoryLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(fetchHistory, 0)
+
+    return () => window.clearTimeout(timeoutId)
+  }, [fetchHistory])
 
   const handleResumeUpload = (event) => {
     const file = event.target.files?.[0]
 
     if (file) {
       setResumeFile(file)
+      setError('')
+    }
+  }
+
+  const analyzeResume = async () => {
+    if (!resumeFile) {
+      setError('Please choose a PDF resume before starting analysis.')
+      return
+    }
+
+    const formData = new FormData()
+    formData.append('resume', resumeFile)
+    setIsAnalyzing(true)
+    setError('')
+
+    try {
+      const response = await fetch(`${API_URL}/analyze`, {
+        method: 'POST',
+        headers: getAuthHeaders(),
+        body: formData,
+      })
+      const data = await response.json()
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Resume analysis failed. Please try again.')
+      }
+
+      setAnalysis(data)
+      fetchHistory()
+    } catch (analysisError) {
+      setError(analysisError.message)
+    } finally {
+      setIsAnalyzing(false)
     }
   }
 
@@ -70,8 +155,8 @@ function ResumeAnalyzer() {
 
         <div className="sidebar-panel">
           <span>Resume readiness</span>
-          <strong>{atsScore}% ATS match estimated</strong>
-          <p>4 improvements suggested</p>
+          <strong>{analysis ? `${overallScore}% overall score` : 'Upload a resume to analyze'}</strong>
+          <p>{history.length} saved analyses</p>
         </div>
       </aside>
 
@@ -90,8 +175,8 @@ function ResumeAnalyzer() {
               <p className="eyebrow">Upload resume PDF</p>
               <h2>Analyze your latest resume</h2>
               <p>
-                Add a PDF resume to preview structure, estimate ATS strength, and review skills,
-                strengths, weaknesses, and suggested improvements.
+                Add a PDF resume to get ai recruiter feedback on skills, projects,
+                internships, education, certifications, achievements, and ATS compatibility.
               </p>
             </div>
 
@@ -104,16 +189,31 @@ function ResumeAnalyzer() {
               <span>Selected file</span>
               <strong>{resumeFile ? resumeFile.name : 'No resume uploaded yet'}</strong>
             </div>
+
+            <button
+              className="resume-analyze-button"
+              type="button"
+              onClick={analyzeResume}
+              disabled={isAnalyzing}
+            >
+              {isAnalyzing ? 'Analyzing Resume...' : 'Analyze Resume'}
+            </button>
+
+            {error && <p className="auth-switch" role="alert">{error}</p>}
           </article>
 
-          <article className="ats-score-card" aria-label="ATS score card">
-            <div className="score-ring" style={{ '--score': `${atsScore * 3.6}deg` }}>
+          <article className="ats-score-card" aria-label="Overall score card">
+            <div className="score-ring" style={{ '--score': `${overallScore * 3.6}deg` }}>
               <div>
-                <strong>{atsScore}%</strong>
-                <span>ATS Score</span>
+                <strong>{overallScore}%</strong>
+                <span>Overall Score</span>
               </div>
             </div>
-            <p>Strong profile match for entry-level software roles with room to improve keywords.</p>
+            <p>
+              {isAnalyzing
+                ? 'ai is reading the resume and scoring each recruiter priority.'
+                : 'Upload a PDF resume to generate an AI recruiter evaluation.'}
+            </p>
           </article>
         </section>
 
@@ -121,87 +221,130 @@ function ResumeAnalyzer() {
           <article className="resume-preview-card" aria-label="Resume preview">
             <div className="resume-card-heading">
               <p className="eyebrow">Resume preview</p>
-              <h2>One-page structure</h2>
+              <h2>{analysis?.filename || 'Awaiting analysis'}</h2>
             </div>
 
-            <div className="resume-preview-sheet">
-              <div className="preview-header">
-                <span></span>
-                <div>
-                  <strong>{resumeFile ? resumeFile.name.replace('.pdf', '') : 'Ananya Sharma'}</strong>
-                  <p>Software Developer · React · Java · SQL</p>
-                </div>
-              </div>
-              <div className="preview-line wide"></div>
-              <div className="preview-line"></div>
-              <div className="preview-section">
-                <strong>Projects</strong>
-                <div className="preview-line wide"></div>
-                <div className="preview-line short"></div>
-              </div>
-              <div className="preview-section">
-                <strong>Skills</strong>
-                <div className="preview-pill-row">
-                  <span>React</span>
-                  <span>Node.js</span>
-                  <span>SQL</span>
-                </div>
-              </div>
-            </div>
+           <div className="resume-preview-sheet">
+
+  <div className="preview-header">
+    <span></span>
+
+    <div>
+      <strong>
+        {analysis?.filename?.replace(/\.pdf$/i, '') || 'Upload a resume'}
+      </strong>
+
+      <p>
+        {analysis
+          ? `${analysis.overallScore}% Overall Resume Score`
+          : 'Upload a resume to analyze'}
+      </p>
+    </div>
+  </div>
+
+  {analysis ? (
+    <>
+      <div className="preview-section">
+        <strong>Strengths</strong>
+
+        <ul>
+          {analysis.strengths?.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="preview-section">
+        <strong>Weaknesses</strong>
+
+        <ul>
+          {analysis.weaknesses?.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="preview-section">
+        <strong>Suggestions</strong>
+
+        <ul>
+          {analysis.suggestions?.map((item, index) => (
+            <li key={index}>{item}</li>
+          ))}
+        </ul>
+      </div>
+    </>
+  ) : (
+    <p>No analysis available yet.</p>
+  )}
+
+</div>
+                
           </article>
 
-          <article className="skills-card" aria-label="Skills analysis">
+          <article className="skills-card" aria-label="Resume score analysis">
             <div className="resume-card-heading">
-              <p className="eyebrow">Skills analysis</p>
-              <h2>Keyword coverage</h2>
+              <p className="eyebrow">Score analysis</p>
+              <h2>Recruiter priorities</h2>
             </div>
 
             <div className="skills-chart">
-              {skills.map((skill) => (
-                <div className="skill-bar" key={skill.name}>
-                  <div className="skill-bar-top">
-                    <span>{skill.name}</span>
-                    <strong>{skill.score}%</strong>
+              {scoreItems.map((item) => {
+                const score = analysis?.[item.key] || 0
+
+                return (
+                  <div className="skill-bar" key={item.key}>
+                    <div className="skill-bar-top">
+                      <span>{item.name}</span>
+                      <strong>{score}%</strong>
+                    </div>
+                    <div className="skill-track">
+                      <div style={{ width: `${score}%` }}></div>
+                    </div>
                   </div>
-                  <div className="skill-track">
-                    <div style={{ width: `${skill.score}%` }}></div>
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </article>
         </section>
 
         <section className="feedback-grid" aria-label="Resume feedback">
-          <article className="feedback-card">
-            <p className="eyebrow">Strengths</p>
-            <h2>What is working</h2>
-            <ul>
-              {strengths.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </article>
+          {feedbackGroups.map((group) => (
+            <article className={`feedback-card ${group.className || ''}`} key={group.label}>
+              <p className="eyebrow">{group.label}</p>
+              <h2>{group.title}</h2>
+              <ul>
+                {group.items.length > 0 ? (
+                  group.items.map((item) => <li key={item}>{item}</li>)
+                ) : (
+                  <li>Run an analysis to see personalized feedback.</li>
+                )}
+              </ul>
+            </article>
+          ))}
+        </section>
 
-          <article className="feedback-card">
-            <p className="eyebrow">Weaknesses</p>
-            <h2>What needs attention</h2>
-            <ul>
-              {weaknesses.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </article>
+        <section className="resume-history-card" aria-label="Analysis history">
+          <div className="resume-card-heading">
+            <p className="eyebrow">Analysis history</p>
+            <h2>Previous resume analyses</h2>
+          </div>
 
-          <article className="feedback-card improvement-card">
-            <p className="eyebrow">Suggested improvements</p>
-            <h2>Next edits to make</h2>
-            <ul>
-              {improvements.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </article>
+          <div className="resume-history-list">
+            {isHistoryLoading ? (
+              <p>Loading analysis history...</p>
+            ) : history.length > 0 ? (
+              history.map((item) => (
+                <button type="button" key={item._id} onClick={() => setAnalysis(item)}>
+                  <span>{item.filename}</span>
+                  <strong>{item.overallScore}% overall</strong>
+                  <small>{formatDate(item.createdAt)}</small>
+                </button>
+              ))
+            ) : (
+              <p>No resume analyses yet.</p>
+            )}
+          </div>
         </section>
       </div>
     </section>

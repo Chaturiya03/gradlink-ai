@@ -93,6 +93,20 @@
   pointer-events: none;
 }
 
+.resume-analyze-button {
+  grid-column: 1 / -1;
+  min-height: 46px;
+  border-radius: 8px;
+  color: #061016;
+  background: #ffc857;
+  font-weight: 900;
+}
+
+.resume-analyze-button:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
 .uploaded-file {
   grid-column: 1 / -1;
   display: grid;
@@ -299,6 +313,58 @@
     rgba(255, 255, 255, 0.055);
 }
 
+.resume-history-card {
+  margin-bottom: 42px;
+  padding: 22px;
+  border: 1px solid rgba(174, 187, 208, 0.14);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.055);
+}
+
+.resume-history-list {
+  display: grid;
+  gap: 12px;
+}
+
+.resume-history-list button,
+.resume-history-list p {
+  width: 100%;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid rgba(174, 187, 208, 0.14);
+  border-radius: 8px;
+  color: #aebbd0;
+  background: rgba(5, 8, 18, 0.42);
+  text-align: left;
+}
+
+.resume-history-list button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.resume-history-list button:hover {
+  border-color: rgba(126, 231, 216, 0.48);
+  background: rgba(126, 231, 216, 0.08);
+}
+
+.resume-history-list span {
+  color: #ffffff;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.resume-history-list strong {
+  color: #99fff1;
+}
+
+.resume-history-list small {
+  color: #a9b7ca;
+  font-weight: 700;
+}
+
 @media (max-width: 1040px) {
   .resume-hero-grid,
   .resume-analysis-grid,
@@ -314,6 +380,10 @@
 
   .resume-upload-action {
     width: 100%;
+  }
+
+  .resume-history-list button {
+    grid-template-columns: 1fr;
   }
 
   .resume-preview-sheet {

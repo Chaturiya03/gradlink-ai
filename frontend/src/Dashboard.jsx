@@ -76,7 +76,9 @@ function Dashboard() {
         <header className="dashboard-topbar">
           <div>
             <p className="eyebrow">Student dashboard</p>
-            <h1>Welcome back, Ananya.</h1>
+            <h1>
+  Welcome back, {JSON.parse(localStorage.getItem('user'))?.name || 'Student'}.
+</h1>
           </div>
           <Link className="nav-cta" to="/login">Sign Out</Link>
         </header>
